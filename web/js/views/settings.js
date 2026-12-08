@@ -76,15 +76,13 @@ export function mount(el) {
       </select></div>
     </div>
 
-    <div class="theme-sec">
-      <div class="section-label" style="padding-top:16px">Appearance</div>
-      <div class="form-card">
-        <div class="form-row"><span class="label">Theme</span><select class="theme-select">
-          <option value="system">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select></div>
-      </div>
+    <div class="section-label" style="padding-top:16px">Appearance</div>
+    <div class="form-card">
+      <div class="form-row"><span class="label">Theme</span><select class="theme-select">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select></div>
     </div>
 
     <div class="section-label" style="padding-top:16px">Data</div>
@@ -129,7 +127,6 @@ export function mount(el) {
 
   root.querySelector('.demo-sec').hidden = !isDemo();
   root.querySelector('.sec-hide-demo').hidden = isDemo();
-  root.querySelector('.theme-sec').hidden = isDemo(); // 演示站只跟随系统
   const themeSelect = root.querySelector('.theme-select');
   themeSelect.value = getTheme();
   themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
