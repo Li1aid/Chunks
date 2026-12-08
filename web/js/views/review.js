@@ -302,8 +302,11 @@ function attachGestures(stage, drag, flip) {
     drag.style.transformOrigin = 'bottom center';
   };
 
+  // 喇叭按钮不参与手势:一旦 stage 捕获了指针,click 就落不到按钮上
+  const onSpeaker = (e) => e.target.closest('.speaker-btn');
+
   stage.addEventListener('pointerdown', (e) => {
-    if (exiting) return;
+    if (exiting || onSpeaker(e)) return;
     startX = e.clientX;
     startY = e.clientY;
     dx = 0;
@@ -332,7 +335,7 @@ function attachGestures(stage, drag, flip) {
   });
 
   const finish = (e) => {
-    if (exiting) return;
+    if (exiting || onSpeaker(e)) return;
     const wasDragging = dragging;
     dragging = false;
 
