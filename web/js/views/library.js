@@ -50,10 +50,8 @@ async function render() {
     empty.innerHTML = `
       <div class="icon">${query ? '🔍' : '🗂'}</div>
       <div class="title"></div>
-      <div class="desc"></div>
     `;
     empty.querySelector('.title').textContent = query ? 'No matching cards' : 'No cards yet';
-    empty.querySelector('.desc').textContent = query ? 'Try another word' : 'Translate a sentence to make your first cards';
     listBox.append(empty);
     return;
   }

@@ -131,22 +131,9 @@ struct TranslateView: View {
             savedBanner(info)
         }
 
-        // 语块/生词列表
+        // 语块/生词列表。没有语块时整句已存成卡片,横幅已经说明,不再解释。
         VStack(alignment: .leading, spacing: 10) {
-            Text(direction == .zhToEn ? "语块" : "生词")
-                .font(.system(size: 13))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 4)
-
-            if result.phrases.isEmpty {
-                Text(direction == .zhToEn
-                     ? "这一句没有提取到值得记忆的语块,已保存整句卡"
-                     : "这一句没有提取到值得记忆的生词,已保存整句卡")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 24)
-            } else {
+            if !result.phrases.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(result.phrases.enumerated()), id: \.offset) { index, phrase in
                         VStack(alignment: .leading, spacing: 4) {

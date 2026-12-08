@@ -10,7 +10,6 @@ export const PROVIDERS = {
       { id: 'claude-opus-4-7', label: 'Opus 4.7' },
       { id: 'claude-haiku-4-5-20251001', label: 'Haiku 4.5' },
     ],
-    footer: 'Best translation quality. Recommended outside China.',
   },
   deepseek: {
     displayName: 'DeepSeek',
@@ -19,7 +18,6 @@ export const PROVIDERS = {
       { id: 'deepseek-chat', label: 'DeepSeek Chat' },
       { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner' },
     ],
-    footer: 'More reliable in mainland China, and cheaper.',
   },
 };
 

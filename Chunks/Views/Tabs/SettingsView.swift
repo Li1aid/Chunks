@@ -55,8 +55,6 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text("AI")
-                } footer: {
-                    Text(providerFooter)
                 }
 
                 Section("云同步") {
@@ -93,8 +91,6 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text("语音")
-                } footer: {
-                    Text("默认「标准」声音机械感重。下载「增强」或「高级」voice 后回到 Chunks 自动启用。")
                 }
 
                 Section("数据") {
@@ -121,13 +117,6 @@ struct SettingsView: View {
         switch provider {
         case .anthropic: return $anthropicModel
         case .deepseek: return $deepseekModel
-        }
-    }
-
-    private var providerFooter: String {
-        switch provider {
-        case .anthropic: "海外用户推荐 Claude,翻译质量最好。"
-        case .deepseek: "国内访问更稳定,价格更友好。"
         }
     }
 

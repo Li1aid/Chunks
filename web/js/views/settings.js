@@ -13,7 +13,7 @@ import {
 import { speak, TTS_VOICES } from '../speech.js';
 
 let root;
-let urlInput, tokenInput, providerSelect, modelSelect, aiFooter;
+let urlInput, tokenInput, providerSelect, modelSelect;
 let statusValue, syncBtn, resetBtn, directionSelect, countValue;
 let ttsSelect, ttsVoiceSelect, ttsRateSelect;
 
@@ -28,7 +28,6 @@ export function mount(el) {
         <div class="form-row"><span class="label">Mode</span><span class="value">Public demo</span></div>
         <button class="row-btn exit-demo-btn">Exit Demo</button>
       </div>
-      <div class="form-footer">Translations use the real AI, limited per day. Sample cards stay on this device and never sync.</div>
     </div>
 
     <div class="sec-hide-demo">
@@ -44,9 +43,8 @@ export function mount(el) {
       <div class="form-row"><span class="label">Provider</span><select class="provider-select"></select></div>
       <div class="form-row"><span class="label">Model</span><select class="model-select"></select></div>
     </div>
-    <div class="form-footer ai-footer"></div>
 
-    <div class="section-label">Sync</div>
+    <div class="section-label" style="padding-top:16px">Sync</div>
     <div class="form-card">
       <div class="form-row"><span class="label">Status</span><span class="value status-value"></span></div>
       <button class="row-btn sync-btn">Sync Now</button>
@@ -76,9 +74,8 @@ export function mount(el) {
         <option value="1.2">Fast</option>
       </select></div>
     </div>
-    <div class="form-footer">The online engine (Deepgram Aura) runs through your Worker. Each phrase needs about a second online the first time, then plays from the device cache, even offline. If it fails, the on-device voice takes over. Changing voice or speed plays a sample. Voices apply to the online engine only.</div>
 
-    <div class="section-label">Data</div>
+    <div class="section-label" style="padding-top:16px">Data</div>
     <div class="form-card">
       <div class="form-row"><span class="label">Cards</span><span class="value count-value"></span></div>
     </div>
@@ -95,7 +92,6 @@ export function mount(el) {
   tokenInput = root.querySelector('.token-input');
   providerSelect = root.querySelector('.provider-select');
   modelSelect = root.querySelector('.model-select');
-  aiFooter = root.querySelector('.ai-footer');
   statusValue = root.querySelector('.status-value');
   syncBtn = root.querySelector('.sync-btn');
   resetBtn = root.querySelector('.reset-btn');
@@ -203,7 +199,6 @@ function refreshAI() {
     modelSelect.append(opt);
   }
   modelSelect.value = getModel(provider);
-  aiFooter.textContent = PROVIDERS[provider].footer;
 }
 
 async function refreshCount() {

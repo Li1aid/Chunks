@@ -335,7 +335,6 @@ textarea.input::placeholder { color: var(--tertiary); }
 .phrase-zh { font-size: 15px; color: var(--secondary); margin-top: 3px; }
 .phrase-example { font-size: 14px; color: var(--tertiary); margin-top: 6px; line-height: 1.4; }
 
-.hint-empty { text-align: center; font-size: 14px; color: var(--secondary); padding: 24px 0; }
 
 .translation-history { margin-top: 10px; }
 .translation-history[hidden] { display: none; }
@@ -351,7 +350,6 @@ textarea.input::placeholder { color: var(--tertiary); }
 .translation-history-input, .translation-history-output { display: block; overflow-wrap: anywhere; line-height: 1.4; }
 .translation-history-input { color: var(--text); font-size: 16px; font-weight: 500; }
 .translation-history-output { color: var(--secondary); font-size: 14px; margin-top: 3px; }
-.translation-history-note { display: block; color: var(--tertiary); font-size: 12px; margin-top: 6px; }
 .translation-history-remove { flex-shrink: 0; width: 44px; min-height: 44px; color: var(--tertiary); font-size: 22px; font-weight: 300; }
 
 /* ===== 空态 ===== */

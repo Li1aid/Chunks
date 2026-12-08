@@ -74,7 +74,7 @@ async function render() {
     const empty = document.createElement('div');
     empty.className = 'empty-state';
     empty.innerHTML = '<div class="icon">🃏</div><div class="title">Translate a few more</div><div class="desc"></div>';
-    empty.querySelector('.desc').textContent = `Reviews start at ${MIN_CARDS_TO_START} cards.\n${all.length} / ${MIN_CARDS_TO_START} so far`;
+    empty.querySelector('.desc').textContent = `${all.length} / ${MIN_CARDS_TO_START}`;
     bodyBox.append(empty);
     return;
   }

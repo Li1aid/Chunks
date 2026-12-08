@@ -28,10 +28,7 @@ struct LibraryView: View {
                 if filteredCards.isEmpty {
                     ContentUnavailableView(
                         searchText.isEmpty ? "还没有卡片" : "没有匹配的卡片",
-                        systemImage: searchText.isEmpty ? "rectangle.stack" : "magnifyingglass",
-                        description: searchText.isEmpty
-                            ? Text("先去翻译一句中文")
-                            : Text("试试其他关键词")
+                        systemImage: searchText.isEmpty ? "rectangle.stack" : "magnifyingglass"
                     )
                 } else {
                     List {

@@ -68,7 +68,7 @@ struct ReviewView: View {
         ContentUnavailableView {
             Label("再多翻译几句", systemImage: "rectangle.stack.badge.plus")
         } description: {
-            Text("攒够 \(MIN_CARDS_TO_START) 张卡片后开始记忆\n现在 \(allCards.count) / \(MIN_CARDS_TO_START)")
+            Text("\(allCards.count) / \(MIN_CARDS_TO_START)")
         }
     }
 

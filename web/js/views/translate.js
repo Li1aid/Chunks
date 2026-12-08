@@ -84,17 +84,11 @@ function renderHistory() {
     translation.className = 'translation-history-output';
     translation.textContent = entry.result.translation;
     open.append(original, translation);
-    if (entry.recovered) {
-      const note = document.createElement('span');
-      note.className = 'translation-history-note';
-      note.textContent = 'From saved cards';
-      open.append(note);
-    }
     open.addEventListener('click', () => {
       if (translating) return;
       input.value = entry.input;
       showError(null);
-      render(entry.result, entry.direction, null, entry.recovered);
+      render(entry.result, entry.direction, null);
       updateButton();
       root.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -215,7 +209,7 @@ async function autoSave(inputText, result, direction) {
   return { saved, skipped };
 }
 
-function render(result, direction, savedInfo, recovered = false) {
+function render(result, direction, savedInfo) {
   resultBox.innerHTML = '';
 
   // 结果卡:上面一行原句,下面译文;两边都按语块切片,点语块时对应部分亮起
@@ -259,26 +253,8 @@ function render(result, direction, savedInfo, recovered = false) {
     resultBox.append(banner);
   }
 
-  // 旧卡片只能恢复已保存的语块，不能推断当时完整的 AI 结果。
-  if (recovered && result.phrases.length === 0) return;
-
-  // 语块/生词列表
-  if (recovered) {
-    const label = document.createElement('div');
-    label.className = 'section-label';
-    label.textContent = 'Saved phrases';
-    resultBox.append(label);
-  }
-
-  if (result.phrases.length === 0) {
-    const hint = document.createElement('div');
-    hint.className = 'hint-empty';
-    hint.textContent = direction === 'zhToEn'
-      ? 'No phrases worth keeping here, so the whole sentence was saved as a card'
-      : 'No new words worth keeping here, so the whole sentence was saved as a card';
-    resultBox.append(hint);
-    return;
-  }
+  // 语块/生词列表。没有语块时(整句已存成卡片,或是从旧卡片恢复的历史)不显示任何说明。
+  if (result.phrases.length === 0) return;
 
   const list = document.createElement('div');
   list.className = 'phrase-list';
