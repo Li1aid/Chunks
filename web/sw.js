@@ -1,7 +1,7 @@
 // Service Worker — 只缓存静态资源(cache-first),API 请求(跨域)一律不拦截。
 // 发版:改 CACHE_NAME 版本号即可让所有静态资源刷新。
 
-const CACHE_NAME = 'chunks-v18';
+const CACHE_NAME = 'chunks-v19';
 
 const PRECACHE = [
   './',
@@ -21,6 +21,7 @@ const PRECACHE = [
   './js/translation-history.js',
   './js/highlight.js',
   './js/demo-data.js',
+  './js/theme.js',
   './js/views/translate.js',
   './js/views/library.js',
   './js/views/review.js',

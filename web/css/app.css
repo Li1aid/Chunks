@@ -1,4 +1,4 @@
-/* Chunks web — iOS 26 液态玻璃风格,深浅色跟随系统 */
+/* Chunks web — iOS 26 液态玻璃风格,深浅色由 <html data-theme> 决定(js/theme.js) */
 
 :root {
   --bg: #f2f2f7;
@@ -21,6 +21,7 @@
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 
   --seg-thumb: #ffffff;
+  color-scheme: light;
   --r-card: 22px;
   --r-row: 18px;
   --spring: cubic-bezier(0.2, 0.9, 0.3, 1.15);
@@ -28,27 +29,26 @@
   --tabbar-space: calc(96px + env(safe-area-inset-bottom));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000;
-    --card: #1c1c1e;
-    --text: #ffffff;
-    --secondary: rgba(235, 235, 245, 0.6);
-    --tertiary: rgba(235, 235, 245, 0.3);
-    --separator: rgba(84, 84, 88, 0.5);
-    --fill: rgba(118, 118, 128, 0.24);
-    --accent: #0a84ff;
-    --red: #ff453a;
-    --green: #30d158;
-    --orange: #ff9f0a;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --card: #1c1c1e;
+  --text: #ffffff;
+  --secondary: rgba(235, 235, 245, 0.6);
+  --tertiary: rgba(235, 235, 245, 0.3);
+  --separator: rgba(84, 84, 88, 0.5);
+  --fill: rgba(118, 118, 128, 0.24);
+  --accent: #0a84ff;
+  --red: #ff453a;
+  --green: #30d158;
+  --orange: #ff9f0a;
 
-    --glass: rgba(40, 40, 44, 0.58);
-    --glass-strong: rgba(58, 58, 62, 0.72);
-    --glass-edge: rgba(255, 255, 255, 0.16);
-    --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
-    --card-shadow: none;
-    --seg-thumb: #636366;
-  }
+  --glass: rgba(40, 40, 44, 0.58);
+  --glass-strong: rgba(58, 58, 62, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  --card-shadow: none;
+  --seg-thumb: #636366;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -799,12 +799,10 @@ textarea.input::placeholder { color: var(--tertiary); }
   .app-update { padding-top: 56px; }
   #tabbar { bottom: 16px; }
 
-  @media (prefers-color-scheme: dark) {
-    html {
-      background:
-        radial-gradient(1200px 700px at 50% 0%, #2a2a30 0%, rgba(42, 42, 48, 0) 70%),
-        linear-gradient(180deg, #17171a 0%, #0b0b0d 100%);
-    }
-    body { box-shadow: 0 0 0 11px #000, 0 0 0 13px #3a3a40, 0 40px 80px rgba(0, 0, 0, 0.6); }
+  html[data-theme="dark"] {
+    background:
+      radial-gradient(1200px 700px at 50% 0%, #2a2a30 0%, rgba(42, 42, 48, 0) 70%),
+      linear-gradient(180deg, #17171a 0%, #0b0b0d 100%);
   }
+  [data-theme="dark"] body { box-shadow: 0 0 0 11px #000, 0 0 0 13px #3a3a40, 0 40px 80px rgba(0, 0, 0, 0.6); }
 }

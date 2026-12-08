@@ -1,4 +1,4 @@
-// 设置 tab — 分节对齐 iOS SettingsView:服务器 / AI / 云同步 / 复习 / 语音 / 数据。
+// 设置 tab — 分节对齐 iOS SettingsView:服务器 / AI / 云同步 / 复习 / 语音 / 外观 / 数据。
 
 import { PROVIDERS } from '../ai.js';
 import { getAllCards } from '../db.js';
@@ -11,6 +11,7 @@ import {
   getTTSEngine, setTTSEngine, getTTSVoice, setTTSVoice, getTTSRate, setTTSRate,
 } from '../settings.js';
 import { speak, TTS_VOICES } from '../speech.js';
+import { getTheme, setTheme } from '../theme.js';
 
 let root;
 let urlInput, tokenInput, providerSelect, modelSelect;
@@ -75,6 +76,17 @@ export function mount(el) {
       </select></div>
     </div>
 
+    <div class="theme-sec">
+      <div class="section-label" style="padding-top:16px">Appearance</div>
+      <div class="form-card">
+        <div class="form-row"><span class="label">Theme</span><select class="theme-select">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select></div>
+      </div>
+    </div>
+
     <div class="section-label" style="padding-top:16px">Data</div>
     <div class="form-card">
       <div class="form-row"><span class="label">Cards</span><span class="value count-value"></span></div>
@@ -117,6 +129,10 @@ export function mount(el) {
 
   root.querySelector('.demo-sec').hidden = !isDemo();
   root.querySelector('.sec-hide-demo').hidden = isDemo();
+  root.querySelector('.theme-sec').hidden = isDemo(); // 演示站只跟随系统
+  const themeSelect = root.querySelector('.theme-select');
+  themeSelect.value = getTheme();
+  themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
   root.querySelector('.exit-demo-btn').addEventListener('click', exitDemo);
   root.querySelector('.exit-demo-btn').hidden = isDemoHost(); // 演示专用网址上不提供退出
   root.querySelector('.save-btn').addEventListener('click', save);
