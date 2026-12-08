@@ -14,10 +14,14 @@
   --orange: #ff9500;
   --disabled: rgba(120, 120, 128, 0.24);
 
-  --glass: rgba(255, 255, 255, 0.62);
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.26));
   --glass-strong: rgba(255, 255, 255, 0.82);
   --glass-edge: rgba(255, 255, 255, 0.9);
-  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.08);
+  /* 厚度:上沿亮线、下沿反光、内侧一圈柔光、底部一点暗 */
+  --glass-depth: inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.95), inset 0 -1.5px 1px -0.5px rgba(255, 255, 255, 0.45), inset 0 0 14px 2px rgba(255, 255, 255, 0.3), inset 0 -9px 12px -9px rgba(0, 0, 0, 0.1);
+  /* 边缘高光:左上最亮,绕到右下再亮一次 */
+  --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0.25) 28%, rgba(255, 255, 255, 0.08) 58%, rgba(255, 255, 255, 0.75) 100%);
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 
   --seg-thumb: #ffffff;
@@ -43,10 +47,12 @@
   --green: #30d158;
   --orange: #ff9f0a;
 
-  --glass: rgba(40, 40, 44, 0.58);
+  --glass: linear-gradient(180deg, rgba(120, 120, 128, 0.3), rgba(60, 60, 66, 0.26));
   --glass-strong: rgba(58, 58, 62, 0.72);
   --glass-edge: rgba(255, 255, 255, 0.16);
-  --glass-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  --glass-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --glass-depth: inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.4), inset 0 -1.5px 1px -0.5px rgba(255, 255, 255, 0.14), inset 0 0 14px 2px rgba(255, 255, 255, 0.06), inset 0 -9px 12px -9px rgba(0, 0, 0, 0.35);
+  --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.12) 28%, rgba(255, 255, 255, 0.04) 58%, rgba(255, 255, 255, 0.38) 100%);
   --card-shadow: none;
   --seg-thumb: #636366;
 }
@@ -71,6 +77,11 @@ body {
 button { font-family: inherit; }
 
 #panels { flex: 1; overflow: hidden; position: relative; }
+
+/* 滚动边缘:内容滑到顶部和底部时淡出,不硬切 */
+#panels::before, #panels::after { content: ''; position: absolute; left: 0; right: 0; z-index: 4; pointer-events: none; }
+#panels::before { top: 0; height: calc(env(safe-area-inset-top) + 22px); background: linear-gradient(var(--bg) env(safe-area-inset-top), transparent); }
+#panels::after { bottom: 0; height: calc(var(--tabbar-space) + 16px); background: linear-gradient(transparent, var(--bg)); }
 
 .app-update { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; padding: calc(8px + env(safe-area-inset-top)) 16px 8px; background: var(--glass-strong); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border-bottom: 0.5px solid var(--separator); font-size: 14px; }
 .app-update button { background: none; border: none; color: var(--accent); font: inherit; font-weight: 600; padding: 10px 12px; cursor: pointer; }
@@ -113,11 +124,30 @@ button { font-family: inherit; }
   padding: 4px;
   display: flex;
   border-radius: 32px;
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(190%);
-  -webkit-backdrop-filter: blur(22px) saturate(190%);
-  box-shadow: var(--glass-shadow), inset 0 0.5px 0 var(--glass-edge), inset 0 0 0 0.5px var(--glass-edge);
   z-index: 10;
+}
+
+/* ===== 玻璃材质(标签栏、复习提示共用) =====
+   通透的底 + 轻模糊,厚度靠内阴影,边缘一圈有方向的高光。
+   Chromium 上 js/glass.js 再给标签栏加边缘折射(.lens)。 */
+#tabbar, .next-toast {
+  background: var(--glass);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  box-shadow: var(--glass-shadow), var(--glass-depth);
+}
+#tabbar.lens { backdrop-filter: url(#lens) blur(5px) saturate(180%); }
+#tabbar::after, .next-toast::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
 }
 
 .tab-indicator {
@@ -128,7 +158,7 @@ button { font-family: inherit; }
   width: calc((100% - 8px) / 4);
   border-radius: 28px;
   background: var(--fill);
-  box-shadow: inset 0 0.5px 0 var(--glass-edge);
+  box-shadow: var(--glass-depth);
   transform: translateX(calc(var(--tab-index, 0) * 100%));
   transition: transform 0.42s var(--spring);
   pointer-events: none;
@@ -724,10 +754,6 @@ textarea.input::placeholder { color: var(--tertiary); }
   color: var(--text);
   pointer-events: none;
   white-space: nowrap;
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(190%);
-  -webkit-backdrop-filter: blur(22px) saturate(190%);
-  box-shadow: var(--glass-shadow), inset 0 0.5px 0 var(--glass-edge), inset 0 0 0 0.5px var(--glass-edge);
   animation: toast-float 1.5s var(--ease-out) forwards;
 }
 .next-toast::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
@@ -785,17 +811,7 @@ textarea.input::placeholder { color: var(--tertiary); }
     pointer-events: none;
   }
   .panel { padding-top: 58px; }
-  #panels::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 64px;
-    background: linear-gradient(var(--bg) 50px, transparent);
-    z-index: 4;
-    pointer-events: none;
-  }
+  #panels::before { height: 64px; background: linear-gradient(var(--bg) 50px, transparent); }
   .app-update { padding-top: 56px; }
   #tabbar { bottom: 16px; }
 
