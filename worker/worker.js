@@ -4,7 +4,7 @@
 //   1. /v1/messages          - Anthropic API 代理
 //   2. /v1/chat/completions  - DeepSeek API 代理(OpenAI 兼容格式)
 //   3. /sync/*               - 卡片云同步(D1 数据库)
-//   4. /tts                  - 文本转语音(Workers AI / Deepgram aura-1)
+//   4. /tts                  - 文本转语音(Workers AI / Deepgram aura-2-en,回落 aura-1)
 //
 // 所有路由都用 ALLOWED_TOKEN 口令保护。
 // 例外:公开演示口令 "demo"(给作品集/求职评审用)只能调 /v1/messages 和 /tts,
@@ -296,11 +296,41 @@ function cardToRow(c) {
   };
 }
 
-// ===== TTS(Workers AI / Deepgram aura-1)=====
+// ===== TTS(Workers AI / Deepgram Aura)=====
+// 优先 aura-2-en(更自然);它没有的 4 个老音色、或它调用失败时,回落 aura-1。
 const AURA_SPEAKERS = [
   'asteria', 'luna', 'stella', 'athena', 'hera', 'orion',
   'arcas', 'perseus', 'angus', 'orpheus', 'helios', 'zeus',
 ];
+const AURA1_ONLY = ['stella', 'perseus', 'angus', 'helios'];
+
+// 依次尝试,返回第一个拿到有效音频的结果。
+// MP3 输出被 Deepgram 固定在 22.05 kHz / 48 kbps,所以首选无损 FLAC 48 kHz。
+function ttsAttempts(speaker) {
+  const aura2 = AURA1_ONLY.includes(speaker) ? [] : [
+    ['@cf/deepgram/aura-2-en', { speaker, encoding: 'flac', sample_rate: 48000 }],
+    ['@cf/deepgram/aura-2-en', { speaker }],
+  ];
+  return [...aura2, ['@cf/deepgram/aura-1', { speaker }]];
+}
+
+async function ttsBytes(result) {
+  if (!result) return null;
+  // 个别模型版本返回 { audio: base64 }
+  if (typeof result === 'object' && !(result instanceof ReadableStream)
+      && !(result instanceof ArrayBuffer) && !ArrayBuffer.isView(result) && result.audio) {
+    return Uint8Array.from(atob(result.audio), (ch) => ch.charCodeAt(0));
+  }
+  return new Uint8Array(await new Response(result).arrayBuffer());
+}
+
+function audioMime(bytes) {
+  const tag = String.fromCharCode(...bytes.subarray(0, 4));
+  if (tag === 'fLaC') return 'audio/flac';
+  if (tag === 'RIFF') return 'audio/wav';
+  if (tag === 'OggS') return 'audio/ogg';
+  return 'audio/mpeg';
+}
 
 async function handleTTS(request, env) {
   if (!env.AI) {
@@ -315,15 +345,25 @@ async function handleTTS(request, env) {
   if (text.length > 500) return json({ error: 'text too long' }, 413);
   const speaker = AURA_SPEAKERS.includes(body && body.speaker) ? body.speaker : 'luna';
 
-  const result = await env.AI.run('@cf/deepgram/aura-1', { text, speaker });
-  // aura-1 正常返回音频字节流;兼容个别模型版本返回 { audio: base64 } 的形态
-  let audioBody = result;
-  if (result && typeof result === 'object' && !(result instanceof ReadableStream) && result.audio) {
-    audioBody = Uint8Array.from(atob(result.audio), (ch) => ch.charCodeAt(0));
+  let lastError = null;
+  for (const [model, options] of ttsAttempts(speaker)) {
+    try {
+      const bytes = await ttsBytes(await env.AI.run(model, { text, ...options }));
+      if (bytes && bytes.byteLength >= 200) {
+        return new Response(bytes, {
+          headers: {
+            'content-type': audioMime(bytes),
+            'x-tts-model': model,
+            'access-control-expose-headers': 'x-tts-model',
+            ...corsHeaders(),
+          },
+        });
+      }
+    } catch (err) {
+      lastError = err;
+    }
   }
-  return new Response(audioBody, {
-    headers: { 'content-type': 'audio/mpeg', ...corsHeaders() },
-  });
+  return json({ error: 'TTS failed', detail: String(lastError && lastError.message || lastError || 'empty audio') }, 502);
 }
 
 function corsHeaders() {

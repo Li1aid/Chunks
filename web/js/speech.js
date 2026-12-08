@@ -1,15 +1,16 @@
 // 朗读 — 两个引擎:
-// remote(默认):Worker /tts(Deepgram aura-1)生成 MP3,IndexedDB 按文本缓存,
+// remote(默认):Worker /tts(Deepgram Aura-2,个别音色仍走 aura-1)生成音频,IndexedDB 按文本缓存,
 //   同一语块只请求一次,之后瞬时播放且离线可用;任何失败回落本地。
 // local:浏览器 SpeechSynthesis。iOS 网页只开放一小组标准语音(隐私限制),
 //   挑选逻辑按 名称含 Premium > Enhanced > 其余、en-US > en-GB 排序,尽力而为。
 
 import { getWorkerURL, getToken, isConfigured, getTTSEngine, getTTSVoice, getTTSRate } from './settings.js';
+import { speechText, audioMime } from './speech-text.js';
 
 /** 喇叭图标 — 三个 tab 共用。 */
 export const SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 8.5H3.5v7h3L11 19V5z" fill="currentColor" stroke="none"/><path d="M14.5 9a4 4 0 0 1 0 6M17 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
 
-/** aura-1 的 12 个音色 — 设置页选择用,id 与 Worker 白名单一致。 */
+/** 12 个在线音色 — 设置页选择用,id 与 Worker 白名单一致。 */
 export const TTS_VOICES = [
   { id: 'luna', label: 'Luna (female, soft)' },
   { id: 'asteria', label: 'Asteria (female, clear)' },
@@ -38,6 +39,8 @@ function clearActive(el) {
 
 /** 朗读入口:重复调用打断上一次。el(可选)= 触发朗读的按钮。 */
 export function speak(text, el) {
+  text = speechText(text);
+  if (!text) return;
   setActive(el);
   if (getTTSEngine() === 'remote' && isConfigured()) {
     speakRemote(text, el).catch(() => speakLocal(text, el));
@@ -55,9 +58,9 @@ async function speakRemote(text, el) {
   if (!player) throw new Error('no audio');
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 
-  // 缓存键带音色:换音色不会放出旧声音的缓存
+  // 缓存键带音色:换音色不会放出旧声音的缓存。v2 = 换到 Aura-2 之后,不再复用旧模型的音频
   const voice = getTTSVoice();
-  const key = `${voice}|${text}`;
+  const key = `v2|${voice}|${text}`;
   let buf = await cacheGet(key).catch(() => null);
   if (!buf) {
     const resp = await fetch(`${getWorkerURL()}/tts`, {
@@ -71,7 +74,7 @@ async function speakRemote(text, el) {
     cachePut(key, buf).catch(() => {});
   }
 
-  const url = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
+  const url = URL.createObjectURL(new Blob([buf], { type: audioMime(buf) }));
   player.pause();
   player.src = url;
   // 变速不变调,对缓存音频同样即时生效
