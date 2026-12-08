@@ -80,9 +80,11 @@ button { font-family: inherit; }
   height: 100%;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   padding: calc(10px + env(safe-area-inset-top)) 16px var(--tabbar-space);
 }
 
+.panel::-webkit-scrollbar { display: none; }
 .panel[hidden] { display: none; }
 .panel:not([hidden]) > :not(.glow):not(.next-toast) { animation: panel-in 0.32s var(--ease-out) both; }
 
@@ -764,6 +766,8 @@ textarea.input::placeholder { color: var(--tertiary); }
 @media (min-width: 760px) and (hover: hover) and (pointer: fine) {
   html {
     height: 100%;
+    /* body 的 overflow 默认会被转交给视口,自己反而不裁切;html 设了 overflow 后 body 才按圆角裁内容 */
+    overflow: hidden;
     display: grid;
     place-items: center;
     background:
@@ -796,6 +800,17 @@ textarea.input::placeholder { color: var(--tertiary); }
     pointer-events: none;
   }
   .panel { padding-top: 58px; }
+  #panels::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: linear-gradient(var(--bg) 50px, transparent);
+    z-index: 4;
+    pointer-events: none;
+  }
   .app-update { padding-top: 56px; }
   #tabbar { bottom: 16px; }
 
