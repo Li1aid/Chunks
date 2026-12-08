@@ -12,6 +12,7 @@ import {
 } from '../settings.js';
 import { speak, TTS_VOICES } from '../speech.js';
 import { getTheme, setTheme } from '../theme.js';
+import { resetDemo } from '../demo-reset.js';
 
 let root;
 let urlInput, tokenInput, providerSelect, modelSelect;
@@ -27,6 +28,7 @@ export function mount(el) {
       <div class="section-label">Demo</div>
       <div class="form-card">
         <div class="form-row"><span class="label">Mode</span><span class="value">Public demo</span></div>
+        <button class="row-btn reset-demo-btn">Reset Demo</button>
         <button class="row-btn exit-demo-btn">Exit Demo</button>
       </div>
     </div>
@@ -130,6 +132,7 @@ export function mount(el) {
   const themeSelect = root.querySelector('.theme-select');
   themeSelect.value = getTheme();
   themeSelect.addEventListener('change', () => setTheme(themeSelect.value));
+  root.querySelector('.reset-demo-btn').addEventListener('click', resetDemo);
   root.querySelector('.exit-demo-btn').addEventListener('click', exitDemo);
   root.querySelector('.exit-demo-btn').hidden = isDemoHost(); // 演示专用网址上不提供退出
   root.querySelector('.save-btn').addEventListener('click', save);

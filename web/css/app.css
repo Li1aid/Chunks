@@ -130,14 +130,14 @@ button { font-family: inherit; }
 /* ===== 玻璃材质(标签栏、复习提示共用) =====
    通透的底 + 轻模糊,厚度靠内阴影,边缘一圈有方向的高光。
    Chromium 上 js/glass.js 再给标签栏加边缘折射(.lens)。 */
-#tabbar, .next-toast {
+#tabbar, .next-toast, .demo-reset {
   background: var(--glass);
   backdrop-filter: blur(12px) saturate(180%);
   -webkit-backdrop-filter: blur(12px) saturate(180%);
   box-shadow: var(--glass-shadow), var(--glass-depth);
 }
 #tabbar.lens { backdrop-filter: url(#lens) blur(5px) saturate(180%); }
-#tabbar::after, .next-toast::after {
+#tabbar::after, .next-toast::after, .demo-reset::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -771,6 +771,26 @@ textarea.input::placeholder { color: var(--tertiary); }
 .speaker-btn.playing svg path:not([fill]) + path { animation-delay: 0.18s; }
 @keyframes wave { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
+/* 演示重置按钮:只在电脑上出现,待在"手机"外面的网页右上角(js/demo-reset.js) */
+.demo-reset {
+  display: none;
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s var(--spring);
+}
+.demo-reset:hover { transform: scale(1.06); }
+.demo-reset:active { transform: scale(0.9) rotate(-45deg); }
+.demo-reset svg { width: 20px; height: 20px; }
+
 /* ===== 电脑上显示成一部手机 =====
    宽屏 + 鼠标时,整个 app 装进居中的手机外框。body 加 transform,
    让 position:fixed 的标签栏、光晕和提示都相对「手机」定位,不跑到外面。 */
@@ -811,6 +831,7 @@ textarea.input::placeholder { color: var(--tertiary); }
     pointer-events: none;
   }
   .panel { padding-top: 58px; }
+  .demo-reset { display: inline-flex; }
   #panels::before { height: 64px; background: linear-gradient(var(--bg) 50px, transparent); }
   .app-update { padding-top: 56px; }
   #tabbar { bottom: 16px; }

@@ -1,4 +1,5 @@
 const KEY = 'chunks.translationHistory';
+export const DEMO_HISTORY_KEY = 'chunks.demo.translationHistory';
 const LIMIT = 20;
 
 export function createTranslationHistory(storage, key = KEY) {

@@ -6,7 +6,7 @@ import { getAllCards, putCards } from '../db.js';
 import { scheduleSync, onStatus } from '../sync.js';
 import { isConfigured, isDemo, getWorkerURL, getToken, getProvider, getModel } from '../settings.js';
 import { speak, SPEAKER_SVG } from '../speech.js';
-import { createTranslationHistory } from '../translation-history.js';
+import { createTranslationHistory, DEMO_HISTORY_KEY } from '../translation-history.js';
 import { rangesFor, segments } from '../highlight.js';
 
 let root;
@@ -36,7 +36,7 @@ export function mount(el) {
   historyBox = root.querySelector('.translation-history');
   let storage;
   try { storage = window.localStorage; } catch { /* 本机会话仍可使用。 */ }
-  history = createTranslationHistory(storage, isDemo() ? 'chunks.demo.translationHistory' : undefined);
+  history = createTranslationHistory(storage, isDemo() ? DEMO_HISTORY_KEY : undefined);
   onStatus((status) => { if (status.kind === 'success') refreshHistory(); });
 
   input.addEventListener('input', updateButton);

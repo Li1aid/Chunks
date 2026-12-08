@@ -9,6 +9,7 @@ import { syncNow } from './sync.js';
 import { getAllCards, putCards } from './db.js';
 import { demoCards } from './demo-data.js';
 import { mountLens } from './glass.js';
+import { mountDemoReset } from './demo-reset.js';
 
 // 演示模式第一次打开:放入示例卡片(独立的本地库,不会进你自己的卡片)
 if (isDemo()) {
@@ -32,6 +33,7 @@ const tabButtons = document.querySelectorAll('#tabbar .tab');
 
 const tabbar = document.getElementById('tabbar');
 mountLens(tabbar);
+if (isDemo()) mountDemoReset();
 
 function switchTab(name) {
   [...tabButtons].forEach((btn, i) => {
