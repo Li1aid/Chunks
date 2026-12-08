@@ -392,8 +392,6 @@ function setGlow(progress) {
   const r = progress > 0 ? Math.min(1, progress) : 0;
   glowLeft.style.opacity = l;
   glowRight.style.opacity = r;
-  glowLeft.style.setProperty('--p', l);
-  glowRight.style.setProperty('--p', r);
 }
 
 // ===== 评分:bootstrap + FSRS + 回写(含 SM-2 旧字段)=====
