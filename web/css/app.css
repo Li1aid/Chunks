@@ -800,6 +800,8 @@ textarea.input::placeholder { color: var(--tertiary); }
     /* body 的 overflow 默认会被转交给视口,自己反而不裁切;html 设了 overflow 后 body 才按圆角裁内容 */
     overflow: hidden;
     display: grid;
+    /* 行高钉死为视口高:手机比窗口高时才会上下对称溢出,缩放后正好居中 */
+    grid-template-rows: 100%;
     place-items: center;
     background:
       radial-gradient(1200px 700px at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
@@ -807,8 +809,9 @@ textarea.input::placeholder { color: var(--tertiary); }
   }
   body {
     width: 402px;
-    height: min(874px, calc(100vh - 48px));
-    transform: translateZ(0);
+    height: 874px;
+    /* 窗口不够高时整台手机等比缩小(--fit 由 index.html 里的内联脚本算),比例始终是真手机 */
+    transform: scale(var(--fit, 1));
     border-radius: 56px;
     overflow: hidden;
     box-shadow:

@@ -8,6 +8,9 @@
   <meta name="theme-color" content="#f2f2f7">
   <script>
     try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}
+    // 桌面手机框:整机 900px 高(含边框),窗口不够高就等比缩小
+    const fit = () => document.documentElement.style.setProperty('--fit', Math.min(1, (innerHeight - 40) / 900));
+    fit(); addEventListener('resize', fit);
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
