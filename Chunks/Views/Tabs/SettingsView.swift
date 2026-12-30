@@ -13,8 +13,8 @@ struct SettingsView: View {
     @FocusState private var inputFocused: Bool
 
     // Provider 跟模型(分开存,各自 UserDefaults key)
-    @AppStorage("aiProvider") private var providerRaw: String = AIProvider.defaultForCurrentRegion.rawValue
-    @AppStorage("aiModel_anthropic") private var anthropicModel: String = "claude-sonnet-4-6"
+    @AppStorage("aiProviderV2") private var providerRaw: String = AIProvider.defaultForCurrentRegion.rawValue
+    @AppStorage("aiModel_openai") private var openAIModel: String = "gpt-6-luna"
     @AppStorage("aiModel_deepseek") private var deepseekModel: String = "deepseek-chat"
 
     @AppStorage("reviewDirection") private var directionRaw: String = ReviewDirection.zhToEn.rawValue
@@ -115,7 +115,7 @@ struct SettingsView: View {
     /// 根据当前 provider 返回对应模型的 binding,Picker 切换 provider 时模型 Picker 自动重新绑定
     private var currentModelBinding: Binding<String> {
         switch provider {
-        case .anthropic: return $anthropicModel
+        case .openai: return $openAIModel
         case .deepseek: return $deepseekModel
         }
     }

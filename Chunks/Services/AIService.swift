@@ -17,46 +17,28 @@ struct TranslationResult: Codable {
 
 /// AI 提供方 — 决定用哪家的 API
 enum AIProvider: String, CaseIterable {
-    case anthropic   // Claude (海外默认)
-    case deepseek    // DeepSeek (国区默认)
+    case openai
+    case deepseek
 
     var displayName: String {
         switch self {
-        case .anthropic: "Claude"
+        case .openai: "OpenAI"
         case .deepseek: "DeepSeek"
         }
     }
 
-    var defaultModel: String {
-        switch self {
-        case .anthropic: "claude-sonnet-4-6"
-        case .deepseek: "deepseek-chat"
-        }
-    }
+    var defaultModel: String { self == .deepseek ? "deepseek-chat" : "gpt-6-luna" }
 
-    /// 该 provider 支持的可选模型列表
     var availableModels: [(id: String, label: String)] {
         switch self {
-        case .anthropic:
-            return [
-                ("claude-sonnet-4-6", "Sonnet 4.6"),
-                ("claude-opus-4-7", "Opus 4.7"),
-                ("claude-haiku-4-5-20251001", "Haiku 4.5")
-            ]
+        case .openai:
+            return [("gpt-6-luna", "GPT-6 Luna"), ("gpt-6.1-terra", "GPT-6.1 Terra")]
         case .deepseek:
-            return [
-                ("deepseek-chat", "DeepSeek Chat"),
-                ("deepseek-reasoner", "DeepSeek Reasoner")
-            ]
+            return [("deepseek-chat", "DeepSeek Chat"), ("deepseek-reasoner", "DeepSeek Reasoner")]
         }
     }
 
-    /// 根据 Locale.region 推荐默认 provider
-    /// 中国大陆 → DeepSeek,其他 → Anthropic
-    static var defaultForCurrentRegion: AIProvider {
-        let region = Locale.current.region?.identifier ?? ""
-        return region == "CN" ? .deepseek : .anthropic
-    }
+    static var defaultForCurrentRegion: AIProvider { .openai }
 }
 
 // MARK: - AIService
@@ -75,14 +57,15 @@ final class AIService {
 
     /// 当前 provider(用户选择 / 首次启动按地区设)
     var provider: AIProvider {
-        let raw = UserDefaults.standard.string(forKey: "aiProvider") ?? ""
+        let raw = UserDefaults.standard.string(forKey: "aiProviderV2") ?? ""
         return AIProvider(rawValue: raw) ?? AIProvider.defaultForCurrentRegion
     }
 
     /// 当前模型(根据 provider 不同 key 不同)
     var model: String {
         let key = modelStorageKey(for: provider)
-        return UserDefaults.standard.string(forKey: key) ?? provider.defaultModel
+        let selected = UserDefaults.standard.string(forKey: key)
+        return provider.availableModels.first { $0.id == selected }?.id ?? provider.defaultModel
     }
 
     var isConfigured: Bool { !workerURL.isEmpty && !appToken.isEmpty }
@@ -126,66 +109,28 @@ final class AIService {
         case .enToZh: userMessage = "English: \(text)"
         }
 
-        let responseText: String
-        switch provider {
-        case .anthropic:
-            responseText = try await callAnthropic(system: system, user: userMessage)
-        case .deepseek:
-            responseText = try await callDeepSeek(system: system, user: userMessage)
-        }
+        let responseText = try await callOpenAI(system: system, user: userMessage)
         return (try parseTranslationJSON(responseText), direction)
     }
 
-    // MARK: - Anthropic 调用
+    // MARK: - OpenAI-compatible translation
 
-    private func callAnthropic(system: String, user: String, maxTokens: Int = 1500) async throws -> String {
-        let url = URL(string: "\(workerURL)/v1/messages")!
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(appToken, forHTTPHeaderField: "x-app-token")
-        request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
-
-        let body: [String: Any] = [
-            "model": model,
-            "max_tokens": maxTokens,
-            "system": system,
-            "messages": [["role": "user", "content": user]]
-        ]
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            throw AIError.apiError
-        }
-
-        let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
-        let content = json["content"] as? [[String: Any]] ?? []
-        let texts = content.compactMap { block -> String? in
-            guard block["type"] as? String == "text" else { return nil }
-            return block["text"] as? String
-        }
-        return texts.joined(separator: "\n")
-    }
-
-    // MARK: - DeepSeek 调用(OpenAI 兼容协议)
-
-    private func callDeepSeek(system: String, user: String, maxTokens: Int = 2000) async throws -> String {
+    private func callOpenAI(system: String, user: String, maxTokens: Int = 2000) async throws -> String {
         let url = URL(string: "\(workerURL)/v1/chat/completions")!
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(appToken, forHTTPHeaderField: "x-app-token")
 
-        // DeepSeek 用 OpenAI 协议:system 也放 messages 数组里
+        // Preserve the existing translation prompts and result format.
         let body: [String: Any] = [
             "model": model,
-            "max_tokens": maxTokens,
+            "max_completion_tokens": maxTokens,
             "messages": [
                 ["role": "system", "content": system],
                 ["role": "user", "content": user]
             ],
-            // 让 DeepSeek 输出严格 JSON,跳过它默认的 markdown 包裹
+            // Return strict JSON.
             "response_format": ["type": "json_object"]
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
