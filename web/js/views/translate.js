@@ -310,6 +310,8 @@ function speakerButton(text) {
   const btn = document.createElement('button');
   btn.className = 'speaker-btn';
   btn.innerHTML = SPEAKER_SVG;
+  btn.title = 'Play AI-generated speech';
+  btn.setAttribute('aria-label', 'Play AI-generated speech');
   btn.addEventListener('click', () => speak(text, btn));
   return btn;
 }

@@ -39,19 +39,14 @@ export function isConfigured() {
   return !!getWorkerURL() && !!getToken();
 }
 
-// 默认 provider 对齐 iOS 的 region==CN 规则:zh-CN / zh-Hans 语言环境 → DeepSeek
-export function getProvider() {
-  if (isDemo()) return 'anthropic';
-  const saved = get('aiProvider');
-  if (saved && PROVIDERS[saved]) return saved;
-  const lang = navigator.language || '';
-  return lang.startsWith('zh-CN') || lang.startsWith('zh-Hans') ? 'deepseek' : 'anthropic';
-}
-export const setProvider = (p) => set('aiProvider', p);
-
-export function getModel(provider) {
-  if (isDemo()) return 'claude-sonnet-4-6';
-  return get(`aiModel_${provider}`) ?? PROVIDERS[provider].defaultModel;
+// Old provider/model preferences are retained for rollback but not sent to OpenAI.
+export function getProvider() { return !isDemo() && get('aiProviderV2') === 'deepseek' ? 'deepseek' : 'openai'; }
+export const setProvider = (p) => set('aiProviderV2', p);
+export function getModel(provider = 'openai') {
+  const config = PROVIDERS[provider] || PROVIDERS.openai;
+  if (isDemo()) return config.defaultModel;
+  const saved = get(`aiModel_${provider}`);
+  return config.models.some(m => m.id === saved) ? saved : config.defaultModel;
 }
 export const setModel = (provider, model) => set(`aiModel_${provider}`, model);
 
@@ -61,8 +56,15 @@ export function getTTSEngine() {
 }
 export const setTTSEngine = (v) => set('ttsEngine', v);
 
-// 在线音色(Deepgram Aura speaker id)与语速(0.8 / 1 / 1.2,双引擎共用)
-export const getTTSVoice = () => get('ttsVoice') ?? 'luna';
+// Existing voice preferences map to the new voice names.
+const OLD_VOICES = { asteria: 'coral', luna: 'shimmer', stella: 'marin', athena: 'sage', hera: 'sage',
+  orion: 'echo', arcas: 'alloy', perseus: 'ash', angus: 'ballad', orpheus: 'verse',
+  helios: 'cedar', zeus: 'cedar' };
+const VOICES = new Set(['alloy','ash','ballad','coral','echo','sage','shimmer','verse','marin','cedar']);
+export const getTTSVoice = () => {
+  const saved = get('ttsVoice');
+  return VOICES.has(saved) ? saved : Object.hasOwn(OLD_VOICES, saved) ? OLD_VOICES[saved] : 'shimmer';
+};
 export const setTTSVoice = (v) => set('ttsVoice', v);
 export function getTTSRate() {
   const r = Number(get('ttsRate'));

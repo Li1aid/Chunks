@@ -280,6 +280,8 @@ function face(card, direction, side) {
   const speaker = document.createElement('button');
   speaker.className = 'speaker-btn';
   speaker.innerHTML = SPEAKER_SVG;
+  speaker.title = 'Play AI-generated speech';
+  speaker.setAttribute('aria-label', 'Play AI-generated speech');
   speaker.addEventListener('click', (e) => {
     e.stopPropagation();
     speak(card.en, speaker);

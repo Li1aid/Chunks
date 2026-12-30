@@ -2,23 +2,15 @@
 // 本模块不碰浏览器存储:配置由调用方传入,便于 node 单测纯逻辑部分。
 
 export const PROVIDERS = {
-  anthropic: {
-    displayName: 'Claude',
-    defaultModel: 'claude-sonnet-4-6',
+  openai: {
+    displayName: 'OpenAI',
+    defaultModel: 'gpt-6-luna',
     models: [
-      { id: 'claude-sonnet-4-6', label: 'Sonnet 4.6' },
-      { id: 'claude-opus-4-7', label: 'Opus 4.7' },
-      { id: 'claude-haiku-4-5-20251001', label: 'Haiku 4.5' },
+      { id: 'gpt-6-luna', label: 'GPT-6 Luna' },
+      { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra' },
     ],
   },
-  deepseek: {
-    displayName: 'DeepSeek',
-    defaultModel: 'deepseek-chat',
-    models: [
-      { id: 'deepseek-chat', label: 'DeepSeek Chat' },
-      { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner' },
-    ],
-  },
+  deepseek: {displayName:'DeepSeek (where OpenAI is unavailable)', defaultModel:'deepseek-chat', models:[{id:'deepseek-chat',label:'DeepSeek Chat'}]},
 };
 
 /** 输入含任一 CJK 字符(统一汉字 + 扩展 A)→ 中译英,否则英译中。 */
@@ -68,7 +60,7 @@ function tryParse(s) {
 }
 
 /**
- * 翻译入口。cfg = { workerURL, token, provider: 'anthropic'|'deepseek', model }。
+ * 翻译入口。cfg = { workerURL, token, provider: 'openai'|'deepseek', model }。
  * 返回 { result: {translation, phrases}, direction }。
  */
 export async function translate(text, cfg) {
@@ -76,43 +68,17 @@ export async function translate(text, cfg) {
   const system = direction === 'zhToEn' ? ZH_TO_EN_PROMPT : EN_TO_ZH_PROMPT;
   const user = direction === 'zhToEn' ? `中文: ${text}` : `English: ${text}`;
 
-  const raw =
-    cfg.provider === 'deepseek'
-      ? await callDeepSeek(cfg, system, user)
-      : await callAnthropic(cfg, system, user);
+  const raw = await callOpenAI(cfg, system, user);
   return { result: parseTranslationJSON(raw), direction };
 }
 
-async function callAnthropic(cfg, system, user) {
-  const resp = await fetch(`${cfg.workerURL}/v1/messages`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      'x-app-token': cfg.token,
-      'anthropic-version': '2023-06-01',
-    },
-    body: JSON.stringify({
-      model: cfg.model,
-      max_tokens: 1500,
-      system,
-      messages: [{ role: 'user', content: user }],
-    }),
-  });
-  if (!resp.ok) throw new Error(resp.status === 429 ? 'Demo limit reached for today. Try again tomorrow.' : 'Translation service error. Try again.');
-  const json = await resp.json();
-  return (json.content ?? [])
-    .filter((b) => b.type === 'text')
-    .map((b) => b.text)
-    .join('\n');
-}
-
-async function callDeepSeek(cfg, system, user) {
+async function callOpenAI(cfg, system, user) {
   const resp = await fetch(`${cfg.workerURL}/v1/chat/completions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-app-token': cfg.token },
     body: JSON.stringify({
       model: cfg.model,
-      max_tokens: 2000,
+      max_completion_tokens: 2000,
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },

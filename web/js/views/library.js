@@ -119,6 +119,8 @@ function row(card) {
   const speaker = document.createElement('button');
   speaker.className = 'speaker-btn';
   speaker.innerHTML = SPEAKER_SVG;
+  speaker.title = 'Play AI-generated speech';
+  speaker.setAttribute('aria-label', 'Play AI-generated speech');
   speaker.addEventListener('click', () => speak(card.en, speaker));
 
   content.append(body, speaker);

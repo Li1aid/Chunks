@@ -67,7 +67,7 @@ export function mount(el) {
     <div class="section-label" style="padding-top:16px">Voice</div>
     <div class="form-card">
       <div class="form-row"><span class="label">Engine</span><select class="tts-select">
-        <option value="remote">Online (HD)</option>
+        <option value="remote">Online (AI-generated)</option>
         <option value="local">On-device</option>
       </select></div>
       <div class="form-row"><span class="label">Voice</span><select class="tts-voice-select"></select></div>
